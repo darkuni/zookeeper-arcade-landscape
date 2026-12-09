@@ -27,6 +27,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/achieve"
 	"os"
 	"path/filepath"
 	"sync"
@@ -62,6 +63,8 @@ type Cabinet struct {
 	player *audio.Player
 	// embedded: running inside a host program (Arcade++)
 	embedded bool
+	ach      *achieve.Engine
+	run      achRun // this game's achievement progress
 }
 
 // ring is a small sample FIFO between the emulation and the audio device.
@@ -165,6 +168,7 @@ func (a *Cabinet) Update() error {
 	a.b.RunTo(a.target)
 	a.ring.write(a.b.DrainSamples())
 	a.tr.Frame(a.b, joy, a.comp.Framed(), a.b.Frame[:])
+	a.updateAchievements()
 	a.frames++
 	if a.frames%600 == 0 {
 		a.saveNVRAM()
@@ -178,6 +182,7 @@ func (a *Cabinet) Draw(screen *ebiten.Image) {
 	if a.plus && a.view == 0 && a.comp.Framed() {
 		stats.DrawPanels(img, a.tr)
 	}
+	a.drawAchievements(img)
 	w, h := img.Bounds().Dx(), img.Bounds().Dy()
 	if a.screen == nil || a.screen.Bounds().Dx() != w || a.screen.Bounds().Dy() != h {
 		a.screen = ebiten.NewImage(w, h)
@@ -425,6 +430,7 @@ func New(opt Options) (*Cabinet, error) {
 	}
 	a.player.SetBufferSize(80 * time.Millisecond)
 	a.player.Play()
+	a.ach = achieve.New(achievementGame, achievementList, ctx)
 	return a, nil
 }
 

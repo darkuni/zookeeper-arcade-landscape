@@ -1,6 +1,7 @@
 // Package cabinet is Zoo Keeper as an ebiten.Game that other programs can run:
 // the standalone zookeeper command and the MonroeWorld's Arcade++ collection
-// both use it. Update returns ebiten.Termination when the player quits.
+// both use it. Update returns ebiten.Termination when the player quits (in a
+// host, Esc first ends a game in progress, back to the title screen).
 //
 // Zoo Keeper — Taito America's 1982 arcade game, running natively in Go in a
 // widescreen layout.
@@ -59,6 +60,8 @@ type Cabinet struct {
 	frames int
 	lastNV [0x400]byte
 	player *audio.Player
+	// embedded: running inside a host program (Arcade++)
+	embedded bool
 }
 
 // ring is a small sample FIFO between the emulation and the audio device.
@@ -97,7 +100,7 @@ func (r *ring) Read(out []byte) (int, error) {
 
 func (a *Cabinet) Update() error {
 	if inpututil.IsKeyJustPressed(ebiten.KeyEscape) {
-		return ebiten.Termination
+		return a.quit()
 	}
 	if inpututil.IsKeyJustPressed(ebiten.KeyL) {
 		a.view = (a.view + 1) % 3
@@ -112,7 +115,7 @@ func (a *Cabinet) Update() error {
 	down := ebiten.IsKeyPressed
 	pd := a.pad.poll()
 	if pd.quit {
-		return ebiten.Termination
+		return a.quit()
 	}
 	if pd.view {
 		a.view = (a.view + 1) % 3
@@ -394,13 +397,14 @@ func New(opt Options) (*Cabinet, error) {
 		st.View, st.Plus = 0, true
 	}
 	a := &Cabinet{
-		b:      b,
-		comp:   video.NewComposer(),
-		ring:   &ring{max: rate / 4},
-		lastNV: [0x400]byte{},
-		view:   st.View,
-		plus:   st.Plus,
-		tr:     stats.New(),
+		embedded: opt.Embedded,
+		b:        b,
+		comp:     video.NewComposer(),
+		ring:     &ring{max: rate / 4},
+		lastNV:   [0x400]byte{},
+		view:     st.View,
+		plus:     st.Plus,
+		tr:       stats.New(),
 	}
 	if f := configFile("stats.json"); f != "" {
 		a.tr.Load(f)
@@ -437,4 +441,16 @@ func (a *Cabinet) Close() {
 	a.saveNVRAM()
 	a.saveStats()
 	a.saveSettings()
+}
+
+// quit is Esc or the Select+Start hold. Standalone it closes the program. In
+// a host it first ends a game in progress with a PCB reset, which brings the
+// title screen back; from the title screen it hands control back to the host.
+func (a *Cabinet) quit() error {
+	if a.embedded && a.tr.Active {
+		a.b.Reset()
+		a.tr.Active = false
+		return nil
+	}
+	return ebiten.Termination
 }

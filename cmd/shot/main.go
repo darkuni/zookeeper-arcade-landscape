@@ -9,9 +9,9 @@ import (
 	"os"
 	"strconv"
 
-	"zookeeper/internal/assets"
-	"zookeeper/internal/board"
-	"zookeeper/internal/video"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/assets"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/board"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/video"
 )
 
 func main() {

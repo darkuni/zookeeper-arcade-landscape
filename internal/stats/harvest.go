@@ -5,8 +5,8 @@ import (
 	"image/color"
 	"sync"
 
-	"zookeeper/internal/assets"
-	"zookeeper/internal/board"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/assets"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/board"
 )
 
 // Species are shown in the order the game introduces them: round 1 has the

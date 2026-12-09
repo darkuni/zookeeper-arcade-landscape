@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"zookeeper/internal/board"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/board"
 )
 
 // watch runs until the data CPU reaches one of the PCs in WATCH and prints state.

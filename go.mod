@@ -1,4 +1,4 @@
-module zookeeper
+module github.com/darkuni/zookeeper-arcade-landscape
 
 go 1.24
 

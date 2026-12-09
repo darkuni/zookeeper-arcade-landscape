@@ -1,6 +1,6 @@
 package board
 
-import "zookeeper/internal/assets"
+import "github.com/darkuni/zookeeper-arcade-landscape/internal/assets"
 
 // FactoryNVRAM boots a board with blank battery-backed RAM, lets the game
 // stop at its first-run "location programming" screens, and walks through

@@ -4,11 +4,11 @@ package board
 
 import (
 	"fmt"
-	"zookeeper/internal/assets"
-	"zookeeper/internal/m6800"
-	"zookeeper/internal/m6809"
-	"zookeeper/internal/m68705"
-	"zookeeper/internal/pia"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/assets"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/m6800"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/m6809"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/m68705"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/pia"
 )
 
 // Timing (nanoseconds).

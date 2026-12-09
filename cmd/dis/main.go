@@ -6,8 +6,8 @@ import (
 	"os"
 	"strconv"
 
-	"zookeeper/internal/assets"
-	"zookeeper/internal/m6809"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/assets"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/m6809"
 )
 
 func main() {

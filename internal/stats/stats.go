@@ -13,7 +13,7 @@ import (
 	"os"
 	"sync"
 
-	"zookeeper/internal/board"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/board"
 )
 
 const MaxSpecies = 8

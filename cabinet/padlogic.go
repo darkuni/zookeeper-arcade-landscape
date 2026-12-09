@@ -1,4 +1,4 @@
-package main
+package cabinet
 
 const quitFrames = 60
 

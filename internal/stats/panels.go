@@ -5,7 +5,7 @@ import (
 	"image"
 	"image/color"
 
-	"zookeeper/internal/video"
+	"github.com/darkuni/zookeeper-arcade-landscape/internal/video"
 )
 
 var (

@@ -25,6 +25,7 @@ var achievementList = []achieve.Def{
 	{ID: 10, Title: "Keeper of the Month", Desc: "Score 25,000 points", Points: 5},
 	{ID: 11, Title: "Keeper of the Year", Desc: "Score 50,000 points", Points: 10},
 	{ID: 12, Title: "Zoo Hall of Fame", Desc: "Score 100,000 points", Points: 25},
+	{ID: 13, Title: "Don't Get Cocky", Desc: "Complete 5 rounds in a row without using the net", Points: 25},
 }
 
 // Data CPU RAM.
@@ -37,6 +38,8 @@ const (
 type achRun struct {
 	started bool
 	rounds  int
+	netAt   int // animals netted when the round began
+	noNet   int // rounds in a row finished without the net
 }
 
 // stockDIPs: Zoo Keeper keeps its settings in battery RAM, not on DIP
@@ -52,11 +55,23 @@ func (a *Cabinet) checkAchievements() {
 	run := &a.run
 	g := a.tr.GameP[0]
 	rd := func(x uint16) byte { return a.b.Data.Bus.Read(x) }
+	net := 0
+	for _, n := range g.Net {
+		net += n
+	}
 	if !run.started {
-		*run = achRun{started: true, rounds: g.Rounds}
+		*run = achRun{started: true, rounds: g.Rounds, netAt: net}
 	}
 	if g.Rounds > run.rounds {
 		run.rounds = g.Rounds
+		if net == run.netAt {
+			if run.noNet++; run.noNet >= 5 {
+				a.ach.Unlock(13)
+			}
+		} else {
+			run.noNet = 0
+		}
+		run.netAt = net
 		for _, c := range []struct{ n, id int }{{1, 1}, {3, 2}, {5, 3}, {8, 4}, {12, 5}} {
 			if g.Rounds >= c.n {
 				a.ach.Unlock(c.id)
@@ -73,10 +88,6 @@ func (a *Cabinet) checkAchievements() {
 		if out == 0 && end > 0 {
 			a.ach.Unlock(6)
 		}
-	}
-	net := 0
-	for _, n := range g.Net {
-		net += n
 	}
 	if net >= 10 {
 		a.ach.Unlock(7)
